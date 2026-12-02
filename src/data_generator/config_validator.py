@@ -5,6 +5,8 @@ configs = config_loader.load_config("config/organisations.yaml")
 
 def validate_organisation(config):
     """Validate the structure and values of the organisations configuration."""
+    organisation_ids = set()
+    organisation_names = set()
 
     if ("organisations" in config and isinstance(config["organisations"], list) and config["organisations"]):
         # Loop through organisations
@@ -18,8 +20,14 @@ def validate_organisation(config):
                         raise ValueError("org_id must be a non-empty string")
                     if not isinstance(organisation["name"], str) or not organisation["name"].strip():
                         raise ValueError("name must be a non-empty string")
+                    else:
+                        normalised_name = organisation["name"].strip().lower()
                     if re.fullmatch(r"ORG_\d{3}", organisation["org_id"]) is None:      # validates that org_id value are not empty and is valid
                         raise ValueError("org_id must follow the format ORG_XXX")
+                    if normalised_name in organisation_names:
+                        raise ValueError(f"Duplicate organisation name: {organisation['name']}")
+                    else:
+                        organisation_names.add(normalised_name)
                 else:
                     raise ValueError("Each organisation must contain 'org_id' and 'name'")                            
             else:
