@@ -8,7 +8,7 @@ initial_records:
   order_items: 120
   payments: 60
   inventory: 25
-  shipments: 50
+  shipments: 43
   returns: 10
   reviews: 35
 
@@ -29,6 +29,14 @@ new_records:
   returns: 1
   reviews: 3
 
+
+initial_order_status_distribution:
+  DELIVERED: 30
+  SHIPPED: 8
+  PROCESSING: 5
+  CONFIRMED: 5
+  PENDING: 8
+  CANCELLED: 4
 
  # This section defines the update rules for the e-commerce platform, specifying how many records can be updated per organization. 
 # It ensures that updates are controlled and do not exceed specified limits, maintaining data integrity and consistency across the system.
