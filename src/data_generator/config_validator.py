@@ -84,6 +84,35 @@ def validate_generation_rules(config):
     validate_record_counts(config["initial_records"], "initial_records")
     validate_record_counts(config["new_records"], "new_records")
 
+    # Validate initial order status distribution
+    status_distribution = config.get("initial_order_status_distribution")
+
+    if not isinstance(status_distribution, dict):
+        raise ValueError("Initial order status distribution must be a dictionary.")
+
+    allowed_statuses = {
+        "DELIVERED",
+        "SHIPPED",
+        "PROCESSING",
+        "CONFIRMED",
+        "PENDING",
+        "CANCELLED"
+    }
+
+    if set(status_distribution) != allowed_statuses:
+        raise ValueError("Invalid order statuses in initial order distribution.")
+
+    for status, count in status_distribution.items():
+        if not isinstance(count, int) or isinstance(count, bool) or count < 0:
+            raise ValueError(
+                f"Invalid count for order status '{status}'."
+            )
+
+    if sum(status_distribution.values()) != config["initial_records"]["orders"]:
+        raise ValueError(
+            "Initial order status distribution must equal initial order count."
+        )
+
     return True
 
 
@@ -269,7 +298,7 @@ def load_and_validate_configs():
     config_files = {
         "organisations": "config/organisations.yaml",
         "generation_rules": "config/generation_rules.yaml",
-        "processing_dates": "config/processing_dates.yaml",
+        "pipeline_schedule": "config/processing_dates.yaml",
         "execution_config": "config/execution_config.yaml"
     }
 
@@ -285,8 +314,8 @@ def load_and_validate_configs():
     logging.info("Organisation configuration validated successfully.")
     validate_generation_rules(configs["generation_rules"])
     logging.info("Generation rules configuration validated successfully.")
-    validate_processing_dates(configs["processing_dates"])
-    logging.info("Processing dates configuration validated successfully.")
+    validate_processing_dates(configs["pipeline_schedule"])
+    logging.info("Pipeline schedule configuration validated successfully.")
     validate_execution_config(configs["execution_config"])
     logging.info("Execution configuration validated successfully.")
 
