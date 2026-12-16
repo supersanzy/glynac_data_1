@@ -14,6 +14,7 @@ from data_generator.record_generator import (
     generate_returns,
     generate_reviews
 )
+from storage.orc_exporter import write_orc_file
 
 
 def allocate_daily_records(new_records, daily_targets):
@@ -595,7 +596,40 @@ def run_generation():
                         f"| Total reviews: {len(organisation_data['reviews'])}"
                     )
 
+            # Export daily organisation data to ORC and upload to MinIO.
 
+            tables = {
+                "customers": organisation_data["customers"],
+                "categories": organisation_data["categories"],
+                "suppliers": organisation_data["suppliers"],
+                "products": organisation_data["products"],
+                "discounts": organisation_data["discounts"],
+                "orders": organisation_data["orders"],
+                "order_items": organisation_data["order_items"],
+                "payments": organisation_data["payments"],
+                "inventory": organisation_data["inventory"],
+                "shipments": organisation_data["shipments"],
+                "returns": organisation_data["returns"],
+                "reviews": organisation_data["reviews"]
+            }
+
+            for table_name, records in tables.items():
+
+                file_path = (
+                    f"data/orc/{table_name}/"
+                    f"{org_id}/{processing_date}.orc"
+                )
+
+                object_name = (
+                    f"source/{table_name}/"
+                    f"{org_id}/{processing_date}/data.orc"
+                )
+
+                write_orc_file(
+                    records,
+                    file_path,
+                    object_name
+                )
 
 
 if __name__ == "__main__":
