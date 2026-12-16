@@ -1,0 +1,32 @@
+table_name: reviews
+
+source:
+  type: s3
+  endpoint: http://minio:9000
+  bucket: glynac-data
+  path: source/reviews/*/*/data.orc
+  format: ORC
+
+target:
+  database: bronze
+  table: reviews
+
+columns:
+  review_id: String
+  org_id: String
+  customer_id: String
+  order_item_id: String
+  rating: Int64
+  review_text: String
+  created_at: DateTime64(9, 'UTC')
+  updated_at: DateTime64(9, 'UTC')
+
+partitions:
+  organisation:
+    column: org_id
+    source: orc
+
+  processing_date:
+    column: processing_date
+    source: object_path
+    data_type: Date

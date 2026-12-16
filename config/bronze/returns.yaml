@@ -1,0 +1,31 @@
+table_name: returns
+
+source:
+  type: s3
+  endpoint: http://minio:9000
+  bucket: glynac-data
+  path: source/returns/*/*/data.orc
+  format: ORC
+
+target:
+  database: bronze
+  table: returns
+
+columns:
+  return_id: String
+  org_id: String
+  order_id: String
+  return_reason: String
+  return_status: String
+  created_at: DateTime64(9, 'UTC')
+  updated_at: DateTime64(9, 'UTC')
+
+partitions:
+  organisation:
+    column: org_id
+    source: orc
+
+  processing_date:
+    column: processing_date
+    source: object_path
+    data_type: Date

@@ -1,0 +1,27 @@
+table_name: suppliers
+
+source:
+  type: s3
+  endpoint: http://minio:9000
+  bucket: glynac-data
+  path: source/suppliers/*/*/data.orc
+  format: ORC
+
+target:
+  database: bronze
+  table: suppliers
+
+columns:
+  supplier_id: String
+  org_id: String
+  supplier_name: String
+
+partitions:
+  organisation:
+    column: org_id
+    source: orc
+
+  processing_date:
+    column: processing_date
+    source: object_path
+    data_type: Date

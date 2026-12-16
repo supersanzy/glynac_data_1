@@ -1,0 +1,32 @@
+table_name: order_items
+
+source:
+  type: s3
+  endpoint: http://minio:9000
+  bucket: glynac-data
+  path: source/order_items/*/*/data.orc
+  format: ORC
+
+target:
+  database: bronze
+  table: order_items
+
+columns:
+  order_item_id: String
+  org_id: String
+  order_id: String
+  product_id: String
+  quantity: Int64
+  unit_price: Decimal(8, 2)
+  subtotal: Decimal(9, 2)
+  created_at: DateTime64(9, 'UTC')
+
+partitions:
+  organisation:
+    column: org_id
+    source: orc
+
+  processing_date:
+    column: processing_date
+    source: object_path
+    data_type: Date

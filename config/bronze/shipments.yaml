@@ -1,0 +1,32 @@
+table_name: shipments
+
+source:
+  type: s3
+  endpoint: http://minio:9000
+  bucket: glynac-data
+  path: source/shipments/*/*/data.orc
+  format: ORC
+
+target:
+  database: bronze
+  table: shipments
+
+columns:
+  shipment_id: String
+  org_id: String
+  order_id: String
+  shipping_provider: String
+  tracking_number: String
+  shipment_status: String
+  created_at: DateTime64(9, 'UTC')
+  updated_at: DateTime64(9, 'UTC')
+
+partitions:
+  organisation:
+    column: org_id
+    source: orc
+
+  processing_date:
+    column: processing_date
+    source: object_path
+    data_type: Date

@@ -1,0 +1,33 @@
+table_name: payments
+
+source:
+  type: s3
+  endpoint: http://minio:9000
+  bucket: glynac-data
+  path: source/payments/*/*/data.orc
+  format: ORC
+
+target:
+  database: bronze
+  table: payments
+
+columns:
+  payment_id: String
+  org_id: String
+  order_id: String
+  payment_method: String
+  payment_status: String
+  amount: Decimal(9, 2)
+  transaction_reference: String
+  created_at: DateTime64(9, 'UTC')
+  updated_at: DateTime64(9, 'UTC')
+
+partitions:
+  organisation:
+    column: org_id
+    source: orc
+
+  processing_date:
+    column: processing_date
+    source: object_path
+    data_type: Date

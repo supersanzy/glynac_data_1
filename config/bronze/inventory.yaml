@@ -1,0 +1,30 @@
+table_name: inventory
+
+source:
+  type: s3
+  endpoint: http://minio:9000
+  bucket: glynac-data
+  path: source/inventory/*/*/data.orc
+  format: ORC
+
+target:
+  database: bronze
+  table: inventory
+
+columns:
+  inventory_id: String
+  org_id: String
+  product_id: String
+  quantity_available: Int64
+  created_at: DateTime64(9, 'UTC')
+  updated_at: DateTime64(9, 'UTC')
+
+partitions:
+  organisation:
+    column: org_id
+    source: orc
+
+  processing_date:
+    column: processing_date
+    source: object_path
+    data_type: Date
