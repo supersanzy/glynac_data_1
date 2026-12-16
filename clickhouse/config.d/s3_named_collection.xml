@@ -1,0 +1,9 @@
+<clickhouse>
+    <named_collections>
+        <glynac_silo>
+            <url>http://minio:9000/glynac-data/</url>
+            <access_key_id>glynacadmin</access_key_id>
+            <secret_access_key>00bf7f4310eb331fad0ffac75411d9eb</secret_access_key>
+        </glynac_silo>
+    </named_collections>
+</clickhouse>
