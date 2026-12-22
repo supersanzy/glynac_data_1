@@ -1,0 +1,44 @@
+table_name: suppliers
+
+source:
+  database: bronze
+  table: suppliers
+
+target:
+  database: silver
+  table: suppliers
+
+columns:
+  supplier_id: String
+  org_id: String
+  supplier_name: String
+  processing_date: Date
+
+business_key:
+  - org_id
+  - supplier_id
+  - processing_date
+
+deduplication:
+  strategy: row_number
+  partition_by:
+    - org_id
+    - supplier_id
+    - processing_date
+  order_by:
+    - supplier_name ASC
+
+transformations:
+  - column: supplier_name
+    operation: trim
+
+storage:
+  engine: MergeTree
+  order_by:
+    - org_id
+    - supplier_id
+    - processing_date
+  partition_by: toYYYYMM(processing_date)
+
+load:
+  strategy: full_refresh

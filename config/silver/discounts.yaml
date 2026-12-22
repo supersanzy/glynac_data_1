@@ -1,0 +1,55 @@
+table_name: discounts
+
+source:
+  database: bronze
+  table: discounts
+
+target:
+  database: silver
+  table: discounts
+
+columns:
+  discount_id: String
+  org_id: String
+  discount_name: String
+  discount_type: String
+  discount_percentage: Decimal(4, 2)
+  valid_from: Date
+  valid_until: Date
+  is_active: Bool
+  created_at: DateTime64(9, 'UTC')
+  updated_at: DateTime64(9, 'UTC')
+  processing_date: Date
+
+business_key:
+  - org_id
+  - discount_id
+  - processing_date
+
+deduplication:
+  strategy: row_number
+  partition_by:
+    - org_id
+    - discount_id
+    - processing_date
+  order_by:
+    - updated_at DESC
+    - created_at DESC
+
+transformations:
+  - column: discount_name
+    operation: trim
+
+  - column: discount_type
+    operation: lowercase_trim
+
+storage:
+  engine: MergeTree
+  order_by:
+    - org_id
+    - discount_id
+    - processing_date
+  partition_by: toYYYYMM(processing_date)
+
+load:
+  strategy: full_refresh

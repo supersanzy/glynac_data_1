@@ -1,0 +1,83 @@
+table_name: payment_summary
+
+source:
+  database: silver
+  tables:
+    - payments
+
+target:
+  database: gold
+  table: payment_summary
+
+columns:
+  org_id: String
+  processing_date: Date
+  payment_method: String
+  total_payments: UInt64
+  successful_payments: UInt64
+  failed_payments: UInt64
+  pending_payments: UInt64
+  total_payment_amount: Decimal(18, 2)
+  successful_payment_amount: Decimal(18, 2)
+  failed_payment_amount: Decimal(18, 2)
+  payment_success_rate: Decimal(8, 2)
+
+query: |
+  SELECT
+      org_id AS org_id,
+      processing_date AS processing_date,
+      payment_method AS payment_method,
+
+      count() AS total_payments,
+
+      countIf(payment_status = 'successful')
+          AS successful_payments,
+
+      countIf(payment_status = 'failed')
+          AS failed_payments,
+
+      countIf(payment_status = 'pending')
+          AS pending_payments,
+
+      sum(amount) AS total_payment_amount,
+
+      sumIf(amount, payment_status = 'successful')
+          AS successful_payment_amount,
+
+      sumIf(amount, payment_status = 'failed')
+          AS failed_payment_amount,
+
+      round(
+          countIf(payment_status = 'successful') * 100.0
+          / nullIf(count(), 0),
+          2
+      ) AS payment_success_rate
+
+  FROM silver.payments
+
+  GROUP BY
+      org_id,
+      processing_date,
+      payment_method
+
+storage:
+  engine: MergeTree
+  order_by:
+    - org_id
+    - processing_date
+    - payment_method
+  partition_by: toYYYYMM(processing_date)
+
+load:
+  strategy: full_refresh
+
+documentation:
+  engine_choice: >
+    MergeTree is used because the query calculates final aggregate
+    values before insertion. The table is rebuilt using full_refresh,
+    so background merging of aggregate states is unnecessary.
+
+  grouping:
+    - org_id
+    - processing_date
+    - payment_method

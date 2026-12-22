@@ -1,0 +1,81 @@
+table_name: product_performance
+
+source:
+  database: silver
+  tables:
+    - order_items
+    - products
+    - categories
+
+target:
+  database: gold
+  table: product_performance
+
+columns:
+  org_id: String
+  processing_date: Date
+  product_id: String
+  product_name: String
+  category_id: String
+  category_name: String
+  total_units_sold: Int64
+  total_orders: UInt64
+  total_revenue: Decimal(18, 2)
+  average_selling_price: Decimal(18, 2)
+
+query: |
+  SELECT
+      oi.org_id AS org_id,
+      oi.processing_date AS processing_date,
+      oi.product_id AS product_id,
+      p.product_name AS product_name,
+      p.category_id AS category_id,
+      c.category_name AS category_name,
+      sum(oi.quantity) AS total_units_sold,
+      uniqExact(oi.order_id) AS total_orders,
+      sum(oi.subtotal) AS total_revenue,
+      round(
+          sum(oi.subtotal) / nullIf(sum(oi.quantity), 0),
+          2
+      ) AS average_selling_price
+  FROM silver.order_items AS oi
+  INNER JOIN silver.products AS p
+      ON oi.org_id = p.org_id
+      AND oi.product_id = p.product_id
+      AND oi.processing_date = p.processing_date
+  INNER JOIN silver.categories AS c
+      ON p.org_id = c.org_id
+      AND p.category_id = c.category_id
+      AND p.processing_date = c.processing_date
+  GROUP BY
+      oi.org_id,
+      oi.processing_date,
+      oi.product_id,
+      p.product_name,
+      p.category_id,
+      c.category_name
+
+storage:
+  engine: MergeTree
+  order_by:
+    - org_id
+    - processing_date
+    - product_id
+  partition_by: toYYYYMM(processing_date)
+
+load:
+  strategy: full_refresh
+
+documentation:
+  engine_choice: >
+    MergeTree is used because the query produces fully aggregated
+    results before insertion. The table is rebuilt using full_refresh,
+    so background merging of aggregate states is unnecessary.
+
+  grouping:
+    - org_id
+    - processing_date
+    - product_id
+    - product_name
+    - category_id
+    - category_name

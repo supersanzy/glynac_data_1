@@ -1,0 +1,44 @@
+table_name: categories
+
+source:
+  database: bronze
+  table: categories
+
+target:
+  database: silver
+  table: categories
+
+columns:
+  category_id: String
+  org_id: String
+  category_name: String
+  processing_date: Date
+
+business_key:
+  - org_id
+  - category_id
+  - processing_date
+
+deduplication:
+  strategy: row_number
+  partition_by:
+    - org_id
+    - category_id
+    - processing_date
+  order_by:
+    - category_name ASC
+
+transformations:
+  - column: category_name
+    operation: trim
+
+storage:
+  engine: MergeTree
+  order_by:
+    - org_id
+    - category_id
+    - processing_date
+  partition_by: toYYYYMM(processing_date)
+
+load:
+  strategy: full_refresh

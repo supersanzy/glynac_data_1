@@ -1,0 +1,47 @@
+table_name: order_items
+
+source:
+  database: bronze
+  table: order_items
+
+target:
+  database: silver
+  table: order_items
+
+columns:
+  order_item_id: String
+  org_id: String
+  order_id: String
+  product_id: String
+  quantity: Int64
+  unit_price: Decimal(8, 2)
+  subtotal: Decimal(9, 2)
+  created_at: DateTime64(9, 'UTC')
+  processing_date: Date
+
+business_key:
+  - org_id
+  - order_item_id
+  - processing_date
+
+deduplication:
+  strategy: row_number
+  partition_by:
+    - org_id
+    - order_item_id
+    - processing_date
+  order_by:
+    - created_at DESC
+
+transformations: []
+
+storage:
+  engine: MergeTree
+  order_by:
+    - org_id
+    - order_item_id
+    - processing_date
+  partition_by: toYYYYMM(processing_date)
+
+load:
+  strategy: full_refresh

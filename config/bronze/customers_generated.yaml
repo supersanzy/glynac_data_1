@@ -1,0 +1,25 @@
+table_name: customers
+source:
+  type: s3
+  endpoint: http://minio:9000
+  bucket: glynac-data
+  path: source/customers/*/*/data.orc
+  format: ORC
+target:
+  database: bronze
+  table: customers
+columns:
+  customer_id: String
+  org_id: String
+  first_name: String
+  last_name: String
+  email: String
+  phone: String
+partitions:
+  processing_date:
+    column: processing_date
+    source: object_path
+    data_type: Date
+  organisation:
+    column: org_id
+    source: orc

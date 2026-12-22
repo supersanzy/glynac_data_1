@@ -1,0 +1,52 @@
+table_name: returns
+
+source:
+  database: bronze
+  table: returns
+
+target:
+  database: silver
+  table: returns
+
+columns:
+  return_id: String
+  org_id: String
+  order_id: String
+  return_reason: String
+  return_status: String
+  created_at: DateTime64(9, 'UTC')
+  updated_at: DateTime64(9, 'UTC')
+  processing_date: Date
+
+business_key:
+  - org_id
+  - return_id
+  - processing_date
+
+deduplication:
+  strategy: row_number
+  partition_by:
+    - org_id
+    - return_id
+    - processing_date
+  order_by:
+    - updated_at DESC
+    - created_at DESC
+
+transformations:
+  - column: return_reason
+    operation: lowercase_trim
+
+  - column: return_status
+    operation: lowercase_trim
+
+storage:
+  engine: MergeTree
+  order_by:
+    - org_id
+    - return_id
+    - processing_date
+  partition_by: toYYYYMM(processing_date)
+
+load:
+  strategy: full_refresh

@@ -1,0 +1,59 @@
+table_name: customers
+
+source:
+  database: bronze
+  table: customers
+
+target:
+  database: silver
+  table: customers
+
+columns:
+  customer_id: String
+  org_id: String
+  first_name: String
+  last_name: String
+  email: String
+  phone: String
+  processing_date: Date
+
+business_key:
+  - org_id
+  - customer_id
+  - processing_date
+
+deduplication:
+  strategy: row_number
+  partition_by:
+    - org_id
+    - customer_id
+    - processing_date
+  order_by:
+    - email ASC
+    - first_name ASC
+    - last_name ASC
+    - phone ASC
+
+transformations:
+  - column: first_name
+    operation: trim
+
+  - column: last_name
+    operation: trim
+
+  - column: email
+    operation: lowercase_trim
+
+  - column: phone
+    operation: trim
+
+storage:
+  engine: MergeTree
+  order_by:
+    - org_id
+    - customer_id
+    - processing_date
+  partition_by: toYYYYMM(processing_date)
+
+load:
+  strategy: full_refresh

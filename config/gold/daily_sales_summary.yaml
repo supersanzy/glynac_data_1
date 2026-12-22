@@ -1,0 +1,91 @@
+table_name: daily_sales_summary
+
+source:
+  database: silver
+  tables:
+    - orders
+    - order_items
+
+target:
+  database: gold
+  table: daily_sales_summary
+
+columns:
+  org_id: String
+  processing_date: Date
+  total_orders: UInt64
+  delivered_orders: UInt64
+  cancelled_orders: UInt64
+  processing_orders: UInt64
+  total_revenue: Decimal(18, 2)
+  average_order_value: Decimal(18, 2)
+  total_items_sold: Int64
+
+query: |
+  WITH item_totals AS
+  (
+      SELECT
+          org_id,
+          order_id,
+          processing_date,
+          sum(quantity) AS total_items
+      FROM silver.order_items
+      GROUP BY
+          org_id,
+          order_id,
+          processing_date
+  )
+
+  SELECT
+      o.org_id AS org_id,
+      o.processing_date AS processing_date,
+
+      count() AS total_orders,
+
+      countIf(o.order_status = 'DELIVERED')
+          AS delivered_orders,
+
+      countIf(o.order_status = 'CANCELLED')
+          AS cancelled_orders,
+
+      countIf(o.order_status = 'PROCESSING')
+          AS processing_orders,
+
+      sum(o.total_amount) AS total_revenue,
+
+      round(avg(o.total_amount), 2)
+          AS average_order_value,
+
+      sum(ifNull(i.total_items, 0))
+          AS total_items_sold
+
+  FROM silver.orders AS o
+
+  LEFT JOIN item_totals AS i
+      ON o.org_id = i.org_id
+      AND o.order_id = i.order_id
+      AND o.processing_date = i.processing_date
+
+  GROUP BY
+      o.org_id,
+      o.processing_date
+
+storage:
+  engine: MergeTree
+  order_by:
+    - org_id
+    - processing_date
+  partition_by: toYYYYMM(processing_date)
+
+load:
+  strategy: full_refresh
+
+documentation:
+  engine_choice: >
+    MergeTree is used because the query produces fully aggregated
+    rows before insertion. The table is rebuilt using full_refresh,
+    so partial aggregate-state merging is unnecessary.
+
+  grouping:
+    - org_id
+    - processing_date

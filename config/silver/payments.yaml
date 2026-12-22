@@ -1,0 +1,57 @@
+table_name: payments
+
+source:
+  database: bronze
+  table: payments
+
+target:
+  database: silver
+  table: payments
+
+columns:
+  payment_id: String
+  org_id: String
+  order_id: String
+  payment_method: String
+  payment_status: String
+  amount: Decimal(9, 2)
+  transaction_reference: String
+  created_at: DateTime64(9, 'UTC')
+  updated_at: DateTime64(9, 'UTC')
+  processing_date: Date
+
+business_key:
+  - org_id
+  - payment_id
+  - processing_date
+
+deduplication:
+  strategy: row_number
+  partition_by:
+    - org_id
+    - payment_id
+    - processing_date
+  order_by:
+    - updated_at DESC
+    - created_at DESC
+
+transformations:
+  - column: payment_method
+    operation: lowercase_trim
+
+  - column: payment_status
+    operation: lowercase_trim
+
+  - column: transaction_reference
+    operation: trim
+
+storage:
+  engine: MergeTree
+  order_by:
+    - org_id
+    - payment_id
+    - processing_date
+  partition_by: toYYYYMM(processing_date)
+
+load:
+  strategy: full_refresh
