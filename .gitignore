@@ -1,0 +1,37 @@
+cat > .gitignore <<'EOF'
+# Python-generated files
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+wheels/
+
+# Virtual environments
+.venv/
+venv/
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Airflow
+logs/
+airflow.db
+airflow.db-journal/
+
+# Python testing and tooling
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Generated backups
+_collision_backups/
+*.backup
+
+# Operating system
+.DS_Store
+EOF
