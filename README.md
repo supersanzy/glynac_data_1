@@ -2169,41 +2169,6 @@ Keeping these environments separate avoids installing unnecessary packages into 
 
 ---
 
-# 20. Limitations and Future Improvements
-
-The project demonstrates the required pipeline architecture, but several areas could be extended in a larger production implementation.
-
-Potential improvements include:
-
-### Incremental Silver and Gold Processing
-
-Replace full-refresh processing with incremental loads that identify and process only new or changed records.
-
-### Atomic Table Replacement
-
-Use staging tables and controlled swaps to reduce the period during which a full-refresh target could be empty or partially populated.
-
-### Stronger Execution Metadata
-
-Persist more detailed generation and transformation execution metadata to support recovery, monitoring and reconciliation.
-
-### Expanded Data Quality Framework
-
-Introduce configurable quality assertions that can be executed independently across different databases and datasets.
-
-### Automated Dependency Discovery
-
-Generate dependency documentation and visual lineage from the existing YAML configurations.
-
-### Improved Operational Monitoring
-
-Add pipeline freshness metrics, execution-duration tracking and failure alerts.
-
-### Production Security
-
-Use dedicated service accounts, managed secrets and stricter network permissions rather than local development credentials.
-
----
 
 # Conclusion
 
