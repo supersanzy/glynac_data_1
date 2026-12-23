@@ -40,44 +40,28 @@ The project was developed to demonstrate:
 
 ## 3. Architecture
 
-```text
-                 SYNTHETIC DATA GENERATOR
-                           |
-                           v
-                    ORC FILE EXPORT
-                           |
-                           v
-                  SILO OBJECT STORAGE
-                   (S3-Compatible)
-                           |
-                           v
-                 BRONZE - CLICKHOUSE
-                  Raw External Tables
-                           |
-                           v
-                 SILVER - CLICKHOUSE
-                 Normalisation
-                 Deduplication
-                 Data Quality Checks
-                 Historical Snapshots
-                           |
-                           v
-                    CURRENT STATE
-                     VIEWS
-                           |
-                           v
-                  GOLD - CLICKHOUSE
-                 Analytical Aggregations
-                 Business Metrics
-                           |
-                           v
-                    DATA CONSUMPTION
+flowchart TD
 
+    A["YAML Generation Configuration"]
+    B["Python Data Generation Framework"]
+    C["ORC Exporter"]
+    D["S3-Compatible Object Storage<br/>Silo"]
+    E["Bronze Layer<br/>ClickHouse External S3 Tables"]
+    F["Silver Layer<br/>Normalised and Deduplicated Tables"]
+    G["Historical Snapshots"]
+    H["Current-State Views"]
+    I["Gold Layer<br/>Analytical Models"]
+    J["Data Consumption"]
 
-              APACHE AIRFLOW ORCHESTRATION
-                 Silver -> Current State
-                         -> Gold
-```
+    A --> B
+    B --> C
+    C --> D
+    D --> E
+    E --> F
+    F --> G
+    F --> H
+    H --> I
+    I --> J
 
 ### Technology Stack
 
